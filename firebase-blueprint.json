@@ -1,0 +1,207 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public-safe user profile without email/PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "handle": { "type": "string", "minLength": 3, "maxLength": 25, "pattern": "^#[a-z0-9._]{2,24}$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "avatarUrl": { "type": "string", "maxLength": 220000 },
+        "grade": { "type": "string", "enum": ["7th Grade", "8th Grade", "9th Grade", "Other"] },
+        "bio": { "type": "string", "maxLength": 220 },
+        "background": { "type": "string", "enum": ["minimal", "aurora", "ocean", "sunset", "constellation", "prism"] },
+        "accent": { "type": "string", "enum": ["cobalt", "emerald", "rose", "amber", "violet", "slate"] },
+        "tags": { "type": "array", "description": "Up to 8 short custom profile tags." },
+        "relationshipEnabled": { "type": "boolean" },
+        "relationshipPartnerHandle": { "type": "string", "maxLength": 25 },
+        "relationshipRole": { "type": "string", "enum": ["Girlfriend", "Boyfriend", "Partner"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "handle", "displayName", "role", "grade", "bio", "background", "accent", "tags", "relationshipEnabled", "relationshipPartnerHandle", "relationshipRole", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII document storing the user email address.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "HandleReservation": {
+      "title": "HandleReservation",
+      "description": "Enforces global uniqueness of #handles.",
+      "type": "object",
+      "properties": {
+        "handle": { "type": "string", "minLength": 3, "maxLength": 25, "pattern": "^#[a-z0-9._]{2,24}$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["handle", "ownerId", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Server-owner / bootstrapped admin role registry.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "handle": { "type": "string", "minLength": 3, "maxLength": 25, "pattern": "^#[a-z0-9._]{2,24}$" },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "handle", "grantedAt"]
+    },
+    "ChatThread": {
+      "title": "ChatThread",
+      "description": "Direct, self, or group chat thread with 128-character ETE secret.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "isSelf": { "type": "boolean" },
+        "isGroup": { "type": "boolean" },
+        "memberIds": { "type": "array", "description": "Bounded list of up to 25 member UIDs." },
+        "memberHandles": { "type": "array", "description": "Bounded list of up to 25 member #handles." },
+        "eteToken": { "type": "string", "minLength": 128, "maxLength": 128 },
+        "verifiedHandshakes": { "type": "number" },
+        "lastMessagePreview": { "type": "string", "maxLength": 200 },
+        "lastMessageAt": { "type": "string", "maxLength": 40 },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "isSelf", "isGroup", "memberIds", "memberHandles", "eteToken", "verifiedHandshakes", "lastMessagePreview", "lastMessageAt", "createdBy", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Single message inside a chat thread subcollection.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "threadId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderHandle": { "type": "string", "minLength": 3, "maxLength": 25 },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "isAgent": { "type": "boolean" },
+        "text": { "type": "string", "maxLength": 3000 },
+        "timestamp": { "type": "string", "maxLength": 40 },
+        "reaction": { "type": "string", "maxLength": 12 },
+        "cimg": { "type": "object" },
+        "agent": { "type": "object" },
+        "ete": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "threadId", "senderId", "senderHandle", "senderName", "isAgent", "text", "timestamp", "createdAt"]
+    },
+    "CacheInstant": {
+      "title": "CacheInstant",
+      "description": "720p Instant photo or <=60s clip posted to Caches.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorHandle": { "type": "string", "minLength": 3, "maxLength": 25 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "authorAvatarUrl": { "type": "string", "maxLength": 220000 },
+        "caption": { "type": "string", "maxLength": 280 },
+        "location": { "type": "string", "maxLength": 60 },
+        "audioLabel": { "type": "string", "maxLength": 60 },
+        "mediaUrl": { "type": "string", "maxLength": 750000 },
+        "mediaType": { "type": "string", "enum": ["image", "video"] },
+        "durationSec": { "type": "number" },
+        "resolution": { "type": "string", "enum": ["720p"] },
+        "likesCount": { "type": "number" },
+        "postedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "authorId", "authorHandle", "authorName", "caption", "location", "audioLabel", "mediaUrl", "mediaType", "durationSec", "resolution", "likesCount", "postedAt", "createdAt"]
+    },
+    "CacheLike": {
+      "title": "CacheLike",
+      "description": "Per-user like document for a Cache Instant.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "CacheComment": {
+      "title": "CacheComment",
+      "description": "Comment on a Cache Instant.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorHandle": { "type": "string", "minLength": 3, "maxLength": 25 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "timestamp": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "authorId", "authorHandle", "authorName", "text", "timestamp", "createdAt"]
+    },
+    "LookupEntry": {
+      "title": "LookupEntry",
+      "description": "Custom Cache Model offline lookup table record managed by admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "language": { "type": "string", "enum": ["en", "fr", "ar"] },
+        "content": { "type": "string", "minLength": 8, "maxLength": 2000 },
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "subject", "language", "content", "authorId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public-safe user profile documents (no email or phone)."
+    },
+    "/users/{userId}/private/info": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated PII document readable only by owner or admin."
+    },
+    "/handles/{handleKey}": {
+      "schema": { "$ref": "#/entities/HandleReservation" },
+      "description": "Global uniqueness registry for #handles."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin role grants managed strictly by the bootstrapped admin."
+    },
+    "/threads/{threadId}": {
+      "schema": { "$ref": "#/entities/ChatThread" },
+      "description": "Chat thread metadata and 128-char ETE secret."
+    },
+    "/threads/{threadId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages belonging to a thread."
+    },
+    "/caches/{cacheId}": {
+      "schema": { "$ref": "#/entities/CacheInstant" },
+      "description": "Published 720p Instant photos and clips."
+    },
+    "/caches/{cacheId}/likes/{likeUid}": {
+      "schema": { "$ref": "#/entities/CacheLike" },
+      "description": "Per-user likes on a Cache Instant."
+    },
+    "/caches/{cacheId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/CacheComment" },
+      "description": "Comments on a Cache Instant."
+    },
+    "/lookupEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/LookupEntry" },
+      "description": "Admin-curated Cache Model lookup table entries."
+    }
+  }
+}

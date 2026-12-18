@@ -1,0 +1,6 @@
+{
+  "name": "Cache",
+  "description": "A safe, intuitive student chatting platform featuring ETE tokenization, Cimgr repeatable-byte image compression, 720p Caches, Discached nearby mode, and a multilingual 7th–9th grade study assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
